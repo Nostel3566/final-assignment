@@ -1,0 +1,5 @@
+{
+  "preview": {
+    "command": ["bash", "scripts/preview.sh"]
+  }
+}

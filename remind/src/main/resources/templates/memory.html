@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${memory.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="page">
+	<p th:if="${message}" class="notice" role="status" th:text="${message}"></p>
+
+	<p class="crumb"><a th:href="@{/memories}">← 기록 목록</a></p>
+
+	<section class="card">
+		<p class="eyebrow" th:text="|${memory.type != null ? memory.type.label : '미분류'} · ${memory.status.label}|">연락 · 정리됨</p>
+		<h1 class="title" th:text="${memory.title}">기록</h1>
+		<p class="muted" th:if="${memory.rawText != null and memory.rawText != memory.title}" th:text="|처음 적은 말: ${memory.rawText}|">원문</p>
+		<dl class="facts">
+			<div>
+				<dt>예약</dt>
+				<dd th:text="${memory.remindAt != null} ? ${#temporals.format(memory.remindAt, 'yyyy년 M월 d일 HH:mm')} : '날짜 없이 저장'">날짜</dd>
+			</div>
+			<div>
+				<dt>알림</dt>
+				<dd th:text="${memory.alertLevel.label}">알림</dd>
+			</div>
+			<div>
+				<dt>노출</dt>
+				<dd th:text="${memory.exposureMode.label}">가끔 추천</dd>
+			</div>
+		</dl>
+		<div class="row-actions">
+			<form th:action="@{/memories/{id}/complete(id=${memory.id})}" method="post">
+				<button class="btn btn-primary" type="submit">완료</button>
+			</form>
+			<form th:action="@{/memories/{id}/snooze(id=${memory.id})}" method="post">
+				<button class="btn" type="submit">나중에 보기</button>
+			</form>
+			<form th:action="@{/memories/{id}/hide(id=${memory.id})}" method="post">
+				<button class="btn btn-ghost" type="submit">다시 보지 않기</button>
+			</form>
+		</div>
+	</section>
+
+	<section class="card" aria-labelledby="organize-title">
+		<h2 id="organize-title">정리하기</h2>
+		<p class="muted">추천한 유형과 날짜를 확인하고 고쳐 주세요.</p>
+		<form th:action="@{/memories/{id}/organize(id=${memory.id})}" method="post" class="stack">
+			<div class="grid-2">
+				<label class="field">
+					<span>유형</span>
+					<select name="type" required>
+						<option value="" th:selected="${memory.type == null}">유형 고르기</option>
+						<option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.label}"
+							th:selected="${memory.type == t}">연락</option>
+					</select>
+				</label>
+				<label class="field">
+					<span>알림 강도</span>
+					<select name="alertLevel">
+						<option th:each="a : ${alertLevels}" th:value="${a.name()}" th:text="${a.label}"
+							th:selected="${memory.alertLevel == a}">일반 알림</option>
+					</select>
+				</label>
+			</div>
+			<label class="field">
+				<span>날짜 빠른 선택</span>
+				<select name="preset">
+					<option value="">직접 정한 시간 사용 (아래)</option>
+					<option th:each="p : ${presets}" th:value="${p.name()}" th:text="${p.label}"
+						th:unless="${p.name() == 'NONE'}">오늘 저녁</option>
+				</select>
+			</label>
+			<label class="field">
+				<span>직접 정하기</span>
+				<input type="datetime-local" name="remindAt"
+					th:value="${memory.remindAt != null} ? ${#temporals.format(memory.remindAt, 'yyyy-MM-dd')} + 'T' + ${#temporals.format(memory.remindAt, 'HH:mm')} : ''">
+			</label>
+			<div>
+				<button class="btn btn-primary" type="submit">저장</button>
+			</div>
+		</form>
+	</section>
+
+	<section class="card" aria-labelledby="exposure-title">
+		<h2 id="exposure-title">다시 보여 주는 방식</h2>
+		<form th:action="@{/memories/{id}/exposure(id=${memory.id})}" method="post" class="inline-form">
+			<label class="sr-only" for="exposure">노출 방식</label>
+			<select id="exposure" name="mode">
+				<option th:each="e : ${exposureModes}" th:value="${e.name()}" th:text="${e.label}"
+					th:selected="${memory.exposureMode == e}">가끔 추천</option>
+			</select>
+			<button class="btn" type="submit">바꾸기</button>
+		</form>
+		<p class="muted">좋았던 기억도 지금은 보고 싶지 않을 수 있어요. 언제든 바꿀 수 있어요.</p>
+	</section>
+
+	<section class="card" aria-labelledby="recovery-title">
+		<h2 id="recovery-title">회복 기록</h2>
+		<p class="muted">잊고 있던 일을 실제로 한 뒤에 남겨 두세요.</p>
+		<form th:action="@{/memories/{id}/recovery(id=${memory.id})}" method="post" class="stack">
+			<label class="field">
+				<span>실제로 한 행동 <b class="req">*</b></span>
+				<input type="text" name="actionContent" maxlength="300" required placeholder="예: 전화함">
+			</label>
+			<label class="field">
+				<span>느낀 점</span>
+				<textarea name="feeling" rows="3" maxlength="500" placeholder="예: 연락을 너무 오래 미뤘다고 생각함"></textarea>
+			</label>
+			<div>
+				<button class="btn btn-primary" type="submit">회복 기록 남기기</button>
+			</div>
+		</form>
+		<ul class="list" th:unless="${#lists.isEmpty(logs)}">
+			<li th:each="log : ${logs}" class="stack-item">
+				<span class="meta" th:text="${#temporals.format(log.recoveredAt, 'yyyy.M.d HH:mm')}">날짜</span>
+				<p><strong>한 일:</strong> <span th:text="${log.actionContent}">행동</span></p>
+				<p th:if="${log.feeling != null and !#strings.isEmpty(log.feeling)}"><strong>느낀 점:</strong> <span th:text="${log.feeling}">느낌</span></p>
+			</li>
+		</ul>
+	</section>
+</main>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

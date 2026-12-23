@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('다시 보기')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="page">
+	<section class="hero">
+		<p class="eyebrow">재발견</p>
+		<h1>잊고 있던 것을 찾았어요</h1>
+		<p class="lead">직접 등록하지 않아도, 오래 방치된 기록과 연락 공백을 찾아 보여 드려요.</p>
+	</section>
+
+	<section class="card" aria-labelledby="records-title">
+		<div class="card-head">
+			<h2 id="records-title">잊힌 기록 <span class="count" th:text="${#lists.size(discoveries)}">0</span></h2>
+		</div>
+		<p th:if="${#lists.isEmpty(discoveries)}" class="muted">지금은 잊힌 기록이 없어요.</p>
+		<ul class="list" th:unless="${#lists.isEmpty(discoveries)}">
+			<li th:each="d : ${discoveries}" class="row">
+				<div class="row-main">
+					<a class="row-title" th:href="@{/memories/{id}(id=${d.memoryId})}" th:text="${d.title}">기록</a>
+					<span class="meta" th:text="${d.reason}">이유</span>
+				</div>
+				<div class="row-actions">
+					<form th:action="@{/memories/{id}/snooze(id=${d.memoryId})}" method="post">
+						<input type="hidden" name="next" value="discovered">
+						<button class="btn btn-small btn-ghost" type="submit">나중에</button>
+					</form>
+					<form th:action="@{/memories/{id}/hide(id=${d.memoryId})}" method="post">
+						<input type="hidden" name="next" value="discovered">
+						<button class="btn btn-small btn-ghost" type="submit">다시 보지 않기</button>
+					</form>
+				</div>
+			</li>
+		</ul>
+	</section>
+
+	<section class="card" aria-labelledby="gap-title">
+		<div class="card-head">
+			<h2 id="gap-title">연락 공백 <span class="count" th:text="${#lists.size(overdueContacts)}">0</span></h2>
+		</div>
+		<p th:if="${#lists.isEmpty(overdueContacts)}" class="muted">연락이 뜸해진 사람이 없어요.</p>
+		<ul class="list" th:unless="${#lists.isEmpty(overdueContacts)}">
+			<li th:each="c : ${overdueContacts}" class="row">
+				<div class="row-main">
+					<span class="row-title" th:text="${c.name}">이름</span>
+					<span class="meta" th:text="|마지막 연락 ${c.daysSinceContact(today)}일 전 · 주기 ${c.contactCycleDays}일|">연락</span>
+				</div>
+				<form th:action="@{/contacts/{id}/contacted(id=${c.id})}" method="post">
+					<input type="hidden" name="next" value="home">
+					<button class="btn btn-small btn-primary" type="submit">연락했어요</button>
+				</form>
+			</li>
+		</ul>
+	</section>
+</main>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

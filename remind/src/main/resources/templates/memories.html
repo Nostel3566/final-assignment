@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('기록')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="page">
+	<p th:if="${message}" class="notice" role="status" th:text="${message}"></p>
+
+	<section class="card">
+		<div class="card-head">
+			<h1>기록 <span class="count" th:text="${#lists.size(items)}">0</span></h1>
+		</div>
+		<nav class="chips" aria-label="유형 필터">
+			<a th:href="@{/memories}" th:classappend="${selectedType == null} ? 'is-active'">전체</a>
+			<a th:each="t : ${types}" th:href="@{/memories(type=${t.name()})}"
+				th:classappend="${selectedType == t} ? 'is-active'" th:text="${t.label}">연락</a>
+		</nav>
+		<p th:if="${#lists.isEmpty(items)}" class="muted">이 유형의 기록이 없어요.</p>
+		<ul class="list" th:unless="${#lists.isEmpty(items)}">
+			<li th:each="m : ${items}" class="row">
+				<div class="row-main">
+					<a class="row-title" th:href="@{/memories/{id}(id=${m.id})}" th:text="${m.title}">기록</a>
+					<span class="meta">
+						<span th:text="${m.type != null} ? ${m.type.label} : '미분류'">연락</span>
+						· <span th:text="${m.status.label}">정리됨</span>
+						<span th:if="${m.remindAt != null}"
+							th:text="|· ${#temporals.format(m.remindAt, 'yyyy.M.d HH:mm')}|">· 날짜</span>
+					</span>
+				</div>
+			</li>
+		</ul>
+	</section>
+</main>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

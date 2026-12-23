@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('회원가입')}"></head>
+<body class="auth-body">
+<main class="auth-card">
+	<p class="eyebrow">Re:Mind</p>
+	<h1>가입하고 기록을 시작해요</h1>
+	<p class="lead">이메일, 비밀번호, 이름만 있으면 됩니다.</p>
+
+	<form th:action="@{/signup}" th:object="${signupForm}" method="post" class="stack">
+		<label class="field">
+			<span>이메일 <b class="req">*</b></span>
+			<input type="email" th:field="*{email}" autocomplete="username" required aria-describedby="email-error">
+			<small id="email-error" class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">오류</small>
+		</label>
+		<label class="field">
+			<span>비밀번호 <b class="req">*</b> <em class="hint">8자 이상</em></span>
+			<input type="password" th:field="*{password}" autocomplete="new-password" required minlength="8"
+				aria-describedby="password-error">
+			<small id="password-error" class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">오류</small>
+		</label>
+		<label class="field">
+			<span>이름 <b class="req">*</b></span>
+			<input type="text" th:field="*{nickname}" autocomplete="nickname" required maxlength="40"
+				aria-describedby="nickname-error">
+			<small id="nickname-error" class="error" th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}">오류</small>
+		</label>
+		<button class="btn btn-primary btn-block" type="submit">가입하기</button>
+	</form>
+	<p class="muted center">이미 계정이 있나요? <a th:href="@{/login}">로그인</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="|${title} · Re:Mind|">Re:Mind</title>
+	<meta name="description" content="잊고 있던 것을 다시 발견하는 기억 보조 서비스, Re:Mind">
+	<meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+	<meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+	<link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<header th:fragment="nav" class="topbar">
+	<a class="brand" th:href="@{/home}">Re:Mind</a>
+	<nav class="tabs" aria-label="주요 메뉴">
+		<a th:href="@{/home}" th:classappend="${active == 'home'} ? 'is-active'">홈</a>
+		<a th:href="@{/inbox}" th:classappend="${active == 'inbox'} ? 'is-active'">Inbox</a>
+		<a th:href="@{/memories}" th:classappend="${active == 'memories'} ? 'is-active'">기록</a>
+		<a th:href="@{/contacts}" th:classappend="${active == 'contacts'} ? 'is-active'">연락처</a>
+		<a th:href="@{/discovered}" th:classappend="${active == 'discovered'} ? 'is-active'">다시 보기</a>
+	</nav>
+	<form th:action="@{/logout}" method="post" class="logout">
+		<span class="who" th:text="${#authentication.principal.nickname}">사용자</span>
+		<button class="link-button" type="submit">로그아웃</button>
+	</form>
+</header>
+
+<div th:fragment="alerts">
+	<div id="alert-overlay" class="alert-overlay" hidden role="alertdialog" aria-modal="true"
+		aria-labelledby="alert-title" aria-describedby="alert-body">
+		<div class="alert-card">
+			<p class="alert-kicker">일정 알림</p>
+			<h2 id="alert-title">일정 시간이 되었어요</h2>
+			<p id="alert-body"></p>
+			<div class="alert-actions">
+				<button type="button" class="btn" data-alert-action="snooze">10분 미루기</button>
+				<a id="alert-open" class="btn btn-primary" th:href="@{/home}">열어 보기</a>
+				<button type="button" class="btn btn-ghost" data-alert-action="close">확인</button>
+			</div>
+		</div>
+	</div>
+	<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+	<script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+</div>
+
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inbox')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="page">
+	<p th:if="${message}" class="notice" role="status" th:text="${message}"></p>
+
+	<section class="hero">
+		<p class="eyebrow">Inbox</p>
+		<h1>정리되지 않은 생각</h1>
+		<p class="lead">지금 떠오른 것을 먼저 담아 두세요. 나중에 연락, 일정, 추억 중에서 골라 정리할 수 있어요.</p>
+		<form th:action="@{/memories/inbox}" method="post" class="quick">
+			<label class="sr-only" for="inbox-text">Inbox에 담을 내용</label>
+			<input id="inbox-text" type="text" name="text" maxlength="200" required placeholder="예: 할머니께 전화해야 하는데…">
+			<button class="btn btn-primary" type="submit">담기</button>
+		</form>
+	</section>
+
+	<section class="card">
+		<div class="card-head">
+			<h2>담아 둔 기록 <span class="count" th:text="${#lists.size(items)}">0</span></h2>
+		</div>
+		<p th:if="${#lists.isEmpty(items)}" class="muted">Inbox가 비어 있어요.</p>
+		<ul class="list" th:unless="${#lists.isEmpty(items)}">
+			<li th:each="m : ${items}" class="stack-item">
+				<a class="row-title" th:href="@{/memories/{id}(id=${m.id})}" th:text="${m.title}">생각</a>
+				<form th:action="@{/memories/{id}/organize(id=${m.id})}" method="post" class="inline-form">
+					<input type="hidden" name="next" value="inbox">
+					<label class="sr-only" th:for="|type-${m.id}|">유형</label>
+					<select th:id="|type-${m.id}|" name="type" required>
+						<option value="">유형 고르기</option>
+						<option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.label}">연락</option>
+					</select>
+					<label class="sr-only" th:for="|preset-${m.id}|">날짜</label>
+					<select th:id="|preset-${m.id}|" name="preset">
+						<option value="">날짜 없이</option>
+						<option th:each="p : ${presets}" th:value="${p.name()}" th:text="${p.label}"
+							th:unless="${p.name() == 'NONE'}">오늘 저녁</option>
+					</select>
+					<button class="btn btn-small btn-primary" type="submit">정리하기</button>
+				</form>
+				<div class="row-actions">
+					<form th:action="@{/memories/{id}/hide(id=${m.id})}" method="post">
+						<input type="hidden" name="next" value="inbox">
+						<button class="btn btn-small btn-ghost" type="submit">숨기기</button>
+					</form>
+				</div>
+			</li>
+		</ul>
+	</section>
+</main>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

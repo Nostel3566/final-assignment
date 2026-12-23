@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('홈')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="page">
+	<p th:if="${message}" class="notice" role="status" th:text="${message}"></p>
+
+	<section class="hero">
+		<p class="eyebrow" th:text="${#temporals.format(today, 'yyyy년 M월 d일')}">오늘</p>
+		<h1><span th:text="${#authentication.principal.nickname}">회원</span>님, 잊은 게 있나요?</h1>
+		<p class="lead">생각나는 것을 한 줄로 적어 두면, 날짜와 유형은 Re:Mind가 추천해요.</p>
+		<form th:action="@{/memories/quick}" method="post" class="quick">
+			<label class="sr-only" for="quick-text">한 줄 기록</label>
+			<input id="quick-text" type="text" name="text" maxlength="200" required
+				placeholder="예: 이번 주 토요일 저녁에 친구에게 연락하기">
+			<button class="btn btn-primary" type="submit">기록하기</button>
+		</form>
+	</section>
+
+	<section class="card" aria-labelledby="today-title">
+		<div class="card-head">
+			<h2 id="today-title">오늘 처리할 일정 <span class="count" th:text="${#lists.size(todaySchedules)}">0</span></h2>
+		</div>
+		<p th:if="${#lists.isEmpty(todaySchedules)}" class="muted">오늘 예약된 일정이 없어요.</p>
+		<ul class="list" th:unless="${#lists.isEmpty(todaySchedules)}">
+			<li th:each="m : ${todaySchedules}" class="row">
+				<div class="row-main">
+					<a class="row-title" th:href="@{/memories/{id}(id=${m.id})}" th:text="${m.title}">일정</a>
+					<span class="meta" th:text="${#temporals.format(m.remindAt, 'HH:mm')} + ' · ' + ${m.alertLevel.label}">시간</span>
+				</div>
+				<div class="row-actions">
+					<form th:action="@{/memories/{id}/complete(id=${m.id})}" method="post">
+						<input type="hidden" name="next" value="home">
+						<button class="btn btn-small" type="submit">완료</button>
+					</form>
+					<form th:action="@{/memories/{id}/snooze(id=${m.id})}" method="post">
+						<input type="hidden" name="next" value="home">
+						<button class="btn btn-small btn-ghost" type="submit">10분 미루기</button>
+					</form>
+				</div>
+			</li>
+		</ul>
+	</section>
+
+	<section class="card" aria-labelledby="contact-title">
+		<div class="card-head">
+			<h2 id="contact-title">연락이 필요한 사람 <span class="count" th:text="${#lists.size(overdueContacts)}">0</span></h2>
+			<a class="more" th:href="@{/contacts}">전체 보기</a>
+		</div>
+		<p th:if="${#lists.isEmpty(overdueContacts)}" class="muted">지금은 연락이 뜸해진 사람이 없어요.</p>
+		<ul class="list" th:unless="${#lists.isEmpty(overdueContacts)}">
+			<li th:each="c : ${overdueContacts}" class="row">
+				<div class="row-main">
+					<span class="row-title" th:text="${c.name}">이름</span>
+					<span class="meta" th:text="|마지막 연락 ${c.daysSinceContact(today)}일 전 · 주기 ${c.contactCycleDays}일|">연락</span>
+				</div>
+				<form th:action="@{/contacts/{id}/contacted(id=${c.id})}" method="post">
+					<input type="hidden" name="next" value="home">
+					<button class="btn btn-small btn-primary" type="submit">연락했어요</button>
+				</form>
+			</li>
+		</ul>
+	</section>
+
+	<section class="card" aria-labelledby="discover-title">
+		<div class="card-head">
+			<h2 id="discover-title">잊힌 기록 <span class="count" th:text="${#lists.size(discoveries)}">0</span></h2>
+			<a class="more" th:href="@{/discovered}">모두 보기</a>
+		</div>
+		<p th:if="${#lists.isEmpty(discoveries)}" class="muted">아직 발견된 잊힌 기록이 없어요.</p>
+		<ul class="list" th:unless="${#lists.isEmpty(discoveries)}">
+			<li th:each="d : ${discoveries}" class="row">
+				<div class="row-main">
+					<a class="row-title" th:href="@{/memories/{id}(id=${d.memoryId})}" th:text="${d.title}">기록</a>
+					<span class="meta" th:text="${d.reason}">이유</span>
+				</div>
+			</li>
+		</ul>
+	</section>
+
+	<section class="card prefs" aria-labelledby="pref-title">
+		<h2 id="pref-title">알림 설정</h2>
+		<p class="muted">일정 알림이 화면 전체로 뜰 때만 적용돼요. 이 기기에서만 기억해요.</p>
+		<label class="check"><input type="checkbox" id="pref-flash" checked> 화면 점멸 켜기 (움직임을 줄였다면 자동으로 꺼져요)</label>
+		<label class="check"><input type="checkbox" id="pref-sound"> 경고음 켜기</label>
+	</section>
+</main>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

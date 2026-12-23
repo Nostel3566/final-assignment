@@ -1,0 +1,22 @@
+server:
+  address: 0.0.0.0
+  port: ${PORT:5173}
+
+spring:
+  application:
+    name: remind
+  datasource:
+    # Neon 같은 외부 PostgreSQL 은 DB_URL 에 ?sslmode=require 를 붙여 주세요.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/remind}
+    username: ${DB_USERNAME:remind}
+    password: ${DB_PASSWORD:remind}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+  thymeleaf:
+    cache: ${THYMELEAF_CACHE:false}
+
+app:
+  alert:
+    fixed-delay-ms: 30000

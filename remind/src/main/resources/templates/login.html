@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('로그인')}"></head>
+<body class="auth-body">
+<main class="auth-card">
+	<p class="eyebrow">Re:Mind</p>
+	<h1>잊고 있던 것을<br>다시 찾아볼까요?</h1>
+	<p class="lead">이메일과 비밀번호로 로그인해 주세요.</p>
+
+	<p th:if="${param.error}" class="notice notice-error" role="alert">이메일 또는 비밀번호가 맞지 않아요.</p>
+	<p th:if="${param.signedUp}" class="notice" role="status">가입했어요. 로그인해 주세요.</p>
+	<p th:if="${param.logout}" class="notice" role="status">로그아웃했어요.</p>
+
+	<form th:action="@{/login}" method="post" class="stack">
+		<label class="field">
+			<span>이메일 <b class="req">*</b></span>
+			<input type="email" name="email" autocomplete="username" required>
+		</label>
+		<label class="field">
+			<span>비밀번호 <b class="req">*</b></span>
+			<input type="password" name="password" autocomplete="current-password" required>
+		</label>
+		<button class="btn btn-primary btn-block" type="submit">로그인</button>
+	</form>
+	<p class="muted center">처음이라면 <a th:href="@{/signup}">회원가입</a>을 해 주세요.</p>
+</main>
+</body>
+</html>
